@@ -62,7 +62,7 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 | `index.html` | Responsive dashboard UI (`S.A.R.A. 2.1v`), PWA metadata, mobile segmented tabs, Voyager 1 beacon HUD, and `⚙️ CONFIG` credentials modal |
 | `style.css` | Dark HUD theme, waveform & pulse animations, desktop 3-column grid, and mobile-friendly tab layout |
 | `app.js` | Firebase RTDB client (`.info/connected` status), onboard conversational engine, voice selector, Web Speech mic/TTS pipeline, audio deck, Morse sequencer, and PWA installer |
-| `manifest.json` & `sw.js` | Installable Progressive Web App (PWA) configuration using relative `./` paths for seamless **GitHub Pages** hosting |
+| `manifest.json` & `sw.js` | Installable Progressive Web App (PWA) configuration using relative `./` paths for **Firebase Hosting** (or any HTTPS host) |
 | `icon.svg`, `icon-192.png`, `icon-512.png` | App icons for Android Chrome, iOS Home Screen, and desktop browser tabs |
 | `esp32_firebase_node/esp32_firebase_node.ino` | Production **active-low relay** sketch (`GPIO 5` light, `GPIO 4` fan) |
 | `esp32_native_rest/esp32_native_rest.ino` | Quick breadboard / **built-in LED test** sketch (`GPIO 2` built-in LED, `GPIO 4` external LED) |
@@ -73,14 +73,20 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 
 ## 3. Step-by-Step Setup Tutorial
 
-### Step 1: Set Up Firebase Realtime Database
+### Step 1: Create Your Firebase Account, Project & Database (From Scratch)
 
-1. Open the [Firebase Console](https://console.firebase.google.com/) and create a project (or open an existing one).
-2. Go to **Build → Realtime Database → Create Database**.
-3. Copy your **Database URL** (looks like `https://your-project-id-default-rtdb.firebaseio.com`).
-4. Go to **Project Settings (gear icon) → General → Your apps**, register a Web App (or view existing config), and copy your **Web API Key** (`AIzaSy...`).
-5. Under **Realtime Database → Rules**:
-   - For initial testing on a private setup, allow read/write (and lock down with Firebase Auth before public production use):
+#### A. Create a Firebase Account & Project
+1. Open **[https://console.firebase.google.com/](https://console.firebase.google.com/)**.
+2. If you aren't signed in yet, click **Sign in** (or **Create account**) and log in with a Google account.
+3. Click **Create a project** (or **Add project**).
+4. Enter a project name (for example, `sara-smart-home`) and click **Continue**.
+5. Disable or enable Google Analytics (not required for this project) and click **Create project** → wait a few seconds → click **Continue**.
+
+#### B. Create the Realtime Database (Choose Nearest Location)
+1. In the left sidebar of your Firebase Console, click **Build → Realtime Database → Create Database**.
+2. **Choose Database Location:** Select the region **nearest to your country/location** (e.g., *Singapore / Asia-Southeast*, *United States*, or *Belgium / Europe*) for the lowest delay to your ESP32, then click **Next**.
+3. Under **Security Rules**, choose **Start in test mode** (for initial testing on a private setup) and click **Enable**.
+   - Confirm in the **Rules** tab that read/write works during setup *(switch to authenticated rules before sharing publicly)*:
      ```json
      {
        "rules": {
@@ -89,7 +95,8 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
        }
      }
      ```
-6. Optionally initialize `/devices` in the Data tab so your ESP32 receives valid JSON right away:
+4. From the **Data** tab, copy your **Realtime Database URL** (looks like `https://your-project-id-default-rtdb.firebaseio.com`).
+5. *(Optional)* Initialize `/devices` in the Data tab so your ESP32 receives valid JSON right away:
    ```json
    {
      "devices": {
@@ -98,6 +105,12 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
      }
    }
    ```
+
+#### C. Get Your Firebase Web API Key
+1. Click the **⚙️ Gear Icon** next to *Project Overview* → **Project settings**.
+2. Scroll down to **Your apps** and click the **Web (`</>`)** icon.
+3. Give the app a nickname (e.g., `sara-web`) and click **Register app** *(you don't need to check Firebase Hosting here — we'll configure it cleanly from Command Prompt in Step 3)*.
+4. Copy the **`apiKey`** value (`AIzaSy...`) — you'll paste this into S.A.R.A.'s `⚙️ CONFIG` later.
 
 ---
 
@@ -134,27 +147,76 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 
 ---
 
-### Step 3: Launch Free on GitHub Pages & Install on Mobile (PWA)
+### Step 3: Download Repo & Deploy Live to Firebase Hosting
 
-> **Why GitHub Pages?** Browsers require **HTTPS** for the Web Speech microphone (`🎤`) and PWA installation. **GitHub Pages gives you free HTTPS automatically** with zero servers to manage.
+> **Why Firebase Hosting?** Browsers require **HTTPS** for the microphone (`🎤`) and installing S.A.R.A. as a mobile app. Firebase Hosting gives you a free `https://<your-project>.web.app` link in under 2 minutes.
 
-#### A. Host Your Own Copy on GitHub Pages (2 Minutes)
-1. Click **Fork** at the top-right of this GitHub repository (creates your own copy under your GitHub account).
-2. In your forked repository, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
-5. Wait ~30–60 seconds and refresh — GitHub gives you a live HTTPS URL:
-   `https://<your-github-username>.github.io/Home-automation-/`
+#### A. Download & Extract the GitHub Project
+1. Open **[https://github.com/Rakeshozon/Home-automation](https://github.com/Rakeshozon/Home-automation)** in your browser.
+2. Click the green **`<> Code`** button → **Download ZIP**.
+3. Right-click the downloaded `.zip` file → **Extract All...** (unzip it into a normal folder like Desktop or Downloads).
+4. Open the extracted **`Home-automation-main`** folder in File Explorer (make sure you see `index.html`, `style.css`, `app.js`, etc. inside it).
+5. Click the **Address Bar** at the top of File Explorer and **Copy the full folder path** (e.g., `C:\Users\YourName\Downloads\Home-automation-main`).
 
-#### B. Save as a Standalone Mobile App
-- **Android (Chrome):** Open your GitHub Pages link and tap **`📲 INSTALL`** in the top header (or Chrome menu → **Install app / Add to Home screen**).
-- **iPhone / iPad (Safari):** Open your GitHub Pages link, tap **Share** (`↑`), and select **Add to Home Screen**.
+#### B. Open Command Prompt & Log Into Firebase
+1. Make sure **Node.js (LTS)** is installed from [nodejs.org](https://nodejs.org/).
+2. Press `Win + R`, type **`cmd`**, and press **Enter** to open Command Prompt.
+3. Move into your extracted project folder (`cd` + paste your copied path inside quotes):
+   ```bat
+   cd /d "PASTE_YOUR_COPIED_FOLDER_PATH_HERE"
+   ```
+4. Install the Firebase CLI *(only needed once on your PC)*:
+   ```bat
+   npm install -g firebase-tools
+   ```
+5. Log in to Firebase:
+   ```bat
+   firebase login
+   ```
+   - A browser tab opens — sign in with the **same Google account** you used in Step 1 and click **Allow**.
 
-#### C. Connect Your Firebase Credentials Once
-1. When S.A.R.A. opens, the top status chip shows **`SETUP`** (amber).
-2. Tap **`⚙️ CONFIG`** in the top-right header.
-3. Paste your **Firebase Web API Key** and **Firebase Realtime Database URL**, then tap **SAVE & CONNECT** *(tap **RESET KEYS** anytime to switch projects)*.
-4. The status chip turns green (**`CLOUD`**) and telemetry logs: `Firebase Realtime Database connected!`.
+#### C. Initialize Firebase Hosting & Database
+Run this inside your project folder:
+```bat
+firebase init
+```
+Answer the setup questions in Command Prompt:
+1. **Which Firebase features do you want to set up?**
+   - Use **Up/Down arrows** and press **Spacebar** to select BOTH:
+     - `Realtime Database`
+     - `Hosting: Configure files for Firebase Hosting`
+   - Press **Enter**.
+2. **Project Setup:** Select **Use an existing project** → pick the Firebase project you created in Step 1.
+3. **Database Rules file:** Press **Enter** to accept the default `database.rules.json`.
+   - *(Tip: verify `database.rules.json` matches your Step 1 rules so `firebase deploy` doesn't overwrite open test rules with locked ones unless intended.)*
+4. **What do you want to use as your public directory?** *(Read carefully!)*
+   - Since the downloaded GitHub folder already has `index.html`, `style.css`, and `app.js` right in the main folder:
+     - **Recommended:** Type **`.`** (a single dot) and press **Enter** so Firebase deploys directly from this extracted folder.
+     - **OR if you choose `public`:** Firebase will create an empty `public/` folder with a default welcome page — copy `index.html`, `style.css`, `app.js`, `manifest.json`, `sw.js`, `icon.svg`, `icon-192.png`, and `icon-512.png` into that `public/` folder before deploying.
+5. **Configure as a single-page app (rewrite all urls to /index.html)?** Type **`y`** and press **Enter**.
+6. **Set up automatic builds and deploys with GitHub?** Type **`N`** and press **Enter**.
+7. **File `./index.html` already exists. Overwrite?** Type **`N`** (**IMPORTANT: Choose `N` so S.A.R.A.'s `index.html` is NOT erased!**).
+
+#### D. Deploy & Get Your Live App Link
+Run:
+```bat
+firebase deploy
+```
+When it finishes, Command Prompt prints your live HTTPS link:
+```text
+Hosting URL: https://your-project-id.web.app
+```
+
+#### E. Open on Mobile, Install App & Connect Firebase
+1. Open your **`https://your-project-id.web.app`** link on your phone (Android Chrome or iPhone Safari).
+2. **Save to Home Screen (Full-Screen App with Icon):**
+   - **Android (Chrome):** Tap **`📲 INSTALL`** in the top bar (or Chrome menu → **Install app / Add to Home screen**).
+   - **iPhone / iPad (Safari):** Tap **Share (`↑`) → Add to Home Screen**.
+3. Open the installed app → the top chip shows **`SETUP`** (amber).
+4. Tap **`⚙️ CONFIG`** in the top-right header, paste your **Firebase Web API Key** and **Realtime Database URL** from Step 1, and tap **SAVE & CONNECT** *(tap **RESET KEYS** anytime to switch projects)*.
+5. The top chip turns green (**`CLOUD`**) and telemetry logs: `Firebase Realtime Database connected!`.
+
+*(Alternative: You can also host the exact same web files via GitHub Pages under **Settings → Pages → `main` / `(root)`**, which also provides free HTTPS.)*
 
 ---
 
