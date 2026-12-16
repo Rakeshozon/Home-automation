@@ -85,17 +85,17 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 #### B. Create the Realtime Database (Choose Nearest Location)
 1. In the left sidebar of your Firebase Console, click **Build → Realtime Database → Create Database**.
 2. **Choose Database Location:** Select the region **nearest to your country/location** (e.g., *Singapore / Asia-Southeast*, *United States*, or *Belgium / Europe*) for the lowest delay to your ESP32, then click **Next**.
-3. Under **Security Rules**, choose **Start in locked mode** (do not start in test mode) and click **Enable**. Leave the default rules set to `false`:
+3. Under **Security Rules**, choose **Start in test mode** (or start in locked mode and immediately change the **Rules** tab to `true` and click **Publish**) so your ESP32 and browser can read/write commands without token errors:
    ```json
    {
      "rules": {
-       ".read": false,
-       ".write": false
+       ".read": true,
+       ".write": true
      }
    }
    ```
 
-> **Note on Database Rules:** In this tutorial, we are not setting up custom Firebase Auth token logic because authenticated rules make simple ESP32 HTTP commands more complex. If you want stricter authentication or custom access control, change the Realtime Database rules and update both the web code (`app.js`) and ESP32 code (`.ino`) accordingly **at your own risk**.
+> **Note on Database Rules:** In this tutorial, we set `.read` and `.write` to `true` so the ESP32 can poll `/devices.json` directly without Firebase Auth token complexity *(keep your Database URL private if you leave rules open)*. If you want stricter authentication, change the rules to require auth and update both the web code (`app.js`) and ESP32 code (`.ino`) accordingly **at your own risk**.
 4. From the **Data** tab, copy your **Realtime Database URL** (looks like `https://your-project-id-default-rtdb.firebaseio.com`).
 5. *(Optional)* Initialize `/devices` in the Data tab so your ESP32 receives valid JSON right away:
    ```json
@@ -188,7 +188,7 @@ Answer the setup questions in Command Prompt:
      - `Hosting: Configure files for Firebase Hosting`
    - Press **Enter**.
 2. **Project Setup:** Select **Use an existing project** → pick the Firebase project you created in Step 1.
-3. **Database Rules file:** Press **Enter** to accept the default `database.rules.json` (or keep rules set to `false` without test mode; if you change rules for authentication, update `app.js` and `.ino` accordingly at your own risk).
+3. **Database Rules file:** Press **Enter** to accept the default `database.rules.json`, and make sure its rules have `".read": true` and `".write": true` (so `firebase deploy` doesn't overwrite your working rules with `false`; if you tighten rules for authentication, update `app.js` and `.ino` accordingly at your own risk).
 4. **What do you want to use as your public directory?** *(Read carefully!)*
    - Since the downloaded GitHub folder already has `index.html`, `style.css`, and `app.js` right in the main folder:
      - **Recommended:** Type **`.`** (a single dot) and press **Enter** so Firebase deploys directly from this extracted folder.
