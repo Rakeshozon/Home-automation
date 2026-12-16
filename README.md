@@ -85,16 +85,9 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 #### B. Create the Realtime Database (Choose Nearest Location)
 1. In the left sidebar of your Firebase Console, click **Build → Realtime Database → Create Database**.
 2. **Choose Database Location:** Select the region **nearest to your country/location** (e.g., *Singapore / Asia-Southeast*, *United States*, or *Belgium / Europe*) for the lowest delay to your ESP32, then click **Next**.
-3. Under **Security Rules**, choose **Start in test mode** (for initial testing on a private setup) and click **Enable**.
-   - Confirm in the **Rules** tab that read/write works during setup *(switch to authenticated rules before sharing publicly)*:
-     ```json
-     {
-       "rules": {
-         ".read": true,
-         ".write": true
-       }
-     }
-     ```
+3. Under **Security Rules**, choose **Start in test mode** and click **Enable**.
+
+> **Note on Database Rules:** In this project, we do **not** enforce strict Firebase Auth rules because authenticated rules complicate simple ESP32 HTTP polling (the ESP32 would need token/auth handling). If you want stronger authentication, you can change the Realtime Database rules and update both the web code (`app.js`) and ESP32 code (`.ino`) accordingly **at your own risk**.
 4. From the **Data** tab, copy your **Realtime Database URL** (looks like `https://your-project-id-default-rtdb.firebaseio.com`).
 5. *(Optional)* Initialize `/devices` in the Data tab so your ESP32 receives valid JSON right away:
    ```json
@@ -188,7 +181,7 @@ Answer the setup questions in Command Prompt:
    - Press **Enter**.
 2. **Project Setup:** Select **Use an existing project** → pick the Firebase project you created in Step 1.
 3. **Database Rules file:** Press **Enter** to accept the default `database.rules.json`.
-   - *(Tip: verify `database.rules.json` matches your Step 1 rules so `firebase deploy` doesn't overwrite open test rules with locked ones unless intended.)*
+   - *(Tip: If you don't want Firebase CLI to overwrite your open test-mode rules, either select only `Hosting` in step 1 or verify `database.rules.json` does not lock your ESP32 out — change rules & code accordingly at your own risk if you want authentication.)*
 4. **What do you want to use as your public directory?** *(Read carefully!)*
    - Since the downloaded GitHub folder already has `index.html`, `style.css`, and `app.js` right in the main folder:
      - **Recommended:** Type **`.`** (a single dot) and press **Enter** so Firebase deploys directly from this extracted folder.
