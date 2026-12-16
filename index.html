@@ -4,14 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>S.A.R.A. Cloud // Global Architect</title>
-  <meta name="theme-color" content="#070a10" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="S.A.R.A." />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=2.1v" />
+  <link rel="stylesheet" href="style.css?v=2.0v" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
   
@@ -30,13 +23,7 @@
         <h3>// S.A.R.A. CLOUD CREDENTIALS</h3>
         <button id="btn-close-modal" class="close-x">&times;</button>
       </div>
-      <p class="modal-desc">Saved directly in your browser's localStorage. Zero backend server needed.</p>
-
-      <div class="modal-steps">
-        <span>1. Create a Firebase Realtime Database</span>
-        <span>2. Paste Web API Key &amp; RTDB URL below</span>
-        <span>3. Click Save &amp; Connect</span>
-      </div>
+      <p class="modal-desc">Saved directly in your phone's browser storage. Zero server needed.</p>
 
       <div class="input-field">
         <label>FIREBASE WEB API KEY</label>
@@ -49,8 +36,7 @@
       </div>
 
       <div class="modal-actions">
-        <button id="btn-reset-credentials" class="btn secondary">RESET KEYS</button>
-        <button id="btn-save-credentials" class="btn primary">SAVE &amp; CONNECT</button>
+        <button id="btn-save-credentials" class="btn primary">SAVE & CONNECT</button>
       </div>
     </div>
   </div>
@@ -59,14 +45,13 @@
     <div class="brand">
       <div class="brand-pulse"></div>
       <div class="brand-text">
-        <h1>S.A.R.A. <span class="version-tag">2.1v</span></h1>
+        <h1>S.A.R.A. <span class="version-tag">2.0v</span></h1>
         <span class="subtitle">SYNTHETIC AUTONOMOUS RESPONSIVE ARCHITECT</span>
       </div>
     </div>
     <div class="system-status">
-      <div class="status-chip" id="chip-cloud"><span class="dot pending" id="cloud-dot"></span> <span id="cloud-chip-text">SETUP</span></div>
+      <div class="status-chip" id="chip-cloud"><span class="dot online"></span> CLOUD</div>
       <div class="status-chip" id="chip-core"><span class="dot online" id="core-dot"></span> SARA CORE</div>
-      <button class="install-app-btn hidden" id="btn-install-app" title="Install S.A.R.A. App">📲 INSTALL</button>
       <button class="voyager-top-btn" id="btn-open-voyager" title="Voyager 1 - 1 Light-Day Protocol">🛰️ VOYAGER 1</button>
       <button class="settings-gear-btn" id="btn-open-settings" title="Cloud Setup">⚙️ CONFIG</button>
     </div>
@@ -321,6 +306,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2.1v"></script>
+  <script src="app.js?v=2.0v"></script>
 </body>
 </html>

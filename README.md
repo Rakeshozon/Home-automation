@@ -59,11 +59,9 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 
 | File / Folder | Purpose |
 | :--- | :--- |
-| `index.html` | Responsive dashboard UI (`S.A.R.A. 2.1v`), PWA metadata, mobile segmented tabs, Voyager 1 beacon HUD, and `⚙️ CONFIG` credentials modal |
+| `index.html` | Responsive dashboard UI (`S.A.R.A. 2.0v`), mobile segmented tabs, Voyager 1 beacon HUD, and `⚙️ CONFIG` credentials modal |
 | `style.css` | Dark HUD theme, waveform & pulse animations, desktop 3-column grid, and mobile-friendly tab layout |
-| `app.js` | Firebase RTDB client (`.info/connected` status), onboard conversational engine, voice selector, Web Speech mic/TTS pipeline, audio deck, Morse sequencer, and PWA installer |
-| `manifest.json` & `sw.js` | Installable Progressive Web App (PWA) configuration using relative `./` paths for seamless **GitHub Pages** hosting |
-| `icon.svg`, `icon-192.png`, `icon-512.png` | App icons for Android Chrome, iOS Home Screen, and desktop browser tabs |
+| `app.js` | Firebase RTDB client, onboard conversational engine, voice selector, Web Speech mic/TTS pipeline, audio deck, and Morse sequencer |
 | `esp32_firebase_node/esp32_firebase_node.ino` | Production **active-low relay** sketch (`GPIO 5` light, `GPIO 4` fan) |
 | `esp32_native_rest/esp32_native_rest.ino` | Quick breadboard / **built-in LED test** sketch (`GPIO 2` built-in LED, `GPIO 4` external LED) |
 
@@ -134,27 +132,16 @@ S.A.R.A. eliminates any always-on laptop/PC server. Your phone or desktop browse
 
 ---
 
-### Step 3: Launch Free on GitHub Pages & Install on Mobile (PWA)
+### Step 3: Launch & Configure the Web Console
 
-> **Why GitHub Pages?** Browsers require **HTTPS** for the Web Speech microphone (`🎤`) and PWA installation. **GitHub Pages gives you free HTTPS automatically** with zero servers to manage.
+> **HTTPS Required for Microphone:** Browsers block the Web Speech microphone API on plain `file://` or insecure `http://` (except `localhost`). Host the 3 web files (`index.html`, `style.css`, `app.js`) on **Firebase Hosting**, **GitHub Pages**, **Vercel**, or a local dev server (`http://localhost`).
 
-#### A. Host Your Own Copy on GitHub Pages (2 Minutes)
-1. Click **Fork** at the top-right of this GitHub repository (creates your own copy under your GitHub account).
-2. In your forked repository, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
-5. Wait ~30–60 seconds and refresh — GitHub gives you a live HTTPS URL:
-   `https://<your-github-username>.github.io/Home-automation-/`
-
-#### B. Save as a Standalone Mobile App
-- **Android (Chrome):** Open your GitHub Pages link and tap **`📲 INSTALL`** in the top header (or Chrome menu → **Install app / Add to Home screen**).
-- **iPhone / iPad (Safari):** Open your GitHub Pages link, tap **Share** (`↑`), and select **Add to Home Screen**.
-
-#### C. Connect Your Firebase Credentials Once
-1. When S.A.R.A. opens, the top status chip shows **`SETUP`** (amber).
-2. Tap **`⚙️ CONFIG`** in the top-right header.
-3. Paste your **Firebase Web API Key** and **Firebase Realtime Database URL**, then tap **SAVE & CONNECT** *(tap **RESET KEYS** anytime to switch projects)*.
-4. The status chip turns green (**`CLOUD`**) and telemetry logs: `Firebase Realtime Database connected!`.
+1. Open the hosted web page on your phone or laptop.
+2. Click **`⚙️ CONFIG`** in the top-right header.
+3. Paste your **Firebase Web API Key** and **Firebase Realtime Database URL**.
+4. Click **SAVE & CONNECT**.
+   - Credentials are saved locally in your browser's `localStorage` (`sara_firebase_key` and `sara_firebase_url`).
+   - The Cloud Telemetry box should log: `Firebase Realtime Database connected!`.
 
 ---
 

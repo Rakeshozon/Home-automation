@@ -27,14 +27,10 @@ const modal = document.getElementById('settings-modal');
 const btnOpenSettings = document.getElementById('btn-open-settings');
 const btnCloseModal = document.getElementById('btn-close-modal');
 const btnSaveCredentials = document.getElementById('btn-save-credentials');
-const btnResetCredentials = document.getElementById('btn-reset-credentials');
 
 const inputFirebaseKey = document.getElementById('input-firebase-key');
 const inputFirebaseUrl = document.getElementById('input-firebase-url');
 const coreDot = document.getElementById('core-dot') || document.getElementById('gemini-dot');
-const cloudDot = document.getElementById('cloud-dot');
-const cloudChipText = document.getElementById('cloud-chip-text');
-const btnInstallApp = document.getElementById('btn-install-app');
 
 function logTelemetry(msg) {
   const time = new Date().toTimeString().split(' ')[0];
@@ -152,11 +148,6 @@ btnOpenSettings.addEventListener('click', () => {
 
 btnCloseModal.addEventListener('click', () => modal.classList.remove('open'));
 
-function setCloudChipStatus(state, label) {
-  if (cloudDot) cloudDot.className = `dot ${state}`;
-  if (cloudChipText) cloudChipText.innerText = label;
-}
-
 btnSaveCredentials.addEventListener('click', () => {
   const fKey = inputFirebaseKey.value.trim();
   const fUrl = inputFirebaseUrl.value.trim();
@@ -169,26 +160,8 @@ btnSaveCredentials.addEventListener('click', () => {
   logTelemetry('Cloud credentials saved.');
 });
 
-if (btnResetCredentials) {
-  btnResetCredentials.addEventListener('click', () => {
-    localStorage.removeItem('sara_firebase_key');
-    localStorage.removeItem('sara_firebase_url');
-    inputFirebaseKey.value = '';
-    inputFirebaseUrl.value = '';
-    db = null;
-    if (firebase.apps.length) {
-      firebase.app().delete().catch(() => {});
-    }
-    const fbBadge = document.getElementById('firebase-badge');
-    if (fbBadge) fbBadge.style.color = '';
-    setCloudChipStatus('pending', 'SETUP');
-    modal.classList.remove('open');
-    logTelemetry('Stored Firebase credentials cleared.');
-  });
-}
-
 // Initialize Firebase Realtime Database
-async function initFirebase() {
+function initFirebase() {
   const defaultFirebaseKey = "";
   const defaultFirebaseUrl = "";
 
@@ -198,31 +171,21 @@ async function initFirebase() {
   if (coreDot) coreDot.className = 'dot online';
 
   if (!fKey || !fUrl) {
-    setCloudChipStatus('pending', 'SETUP');
     logTelemetry('Firebase not configured. Tap CONFIG to add credentials.');
     return;
   }
 
   try {
-    if (firebase.apps.length) {
-      await firebase.app().delete();
+    if (!firebase.apps.length) {
+      firebase.initializeApp({
+        apiKey: fKey,
+        databaseURL: fUrl
+      });
     }
-    firebase.initializeApp({
-      apiKey: fKey,
-      databaseURL: fUrl
-    });
     db = firebase.database();
-
-    db.ref('.info/connected').on('value', (snap) => {
-      const fbBadge = document.getElementById('firebase-badge');
-      if (snap.val() === true) {
-        setCloudChipStatus('online', 'CLOUD');
-        if (fbBadge) fbBadge.style.color = '#00f090';
-        logTelemetry('Firebase Realtime Database connected!');
-      } else {
-        setCloudChipStatus('pending', 'SYNCING');
-      }
-    });
+    logTelemetry('Firebase Realtime Database connected!');
+    const fbBadge = document.getElementById('firebase-badge');
+    if (fbBadge) fbBadge.style.color = '#00f090';
 
     // Real-time bidirectional listener for actuators
     db.ref('devices').on('value', (snapshot) => {
@@ -234,7 +197,6 @@ async function initFirebase() {
     });
 
   } catch (err) {
-    setCloudChipStatus('error', 'ERROR');
     logTelemetry(`Firebase init error: ${err.message}`);
   }
 }
@@ -1419,39 +1381,6 @@ textInput.addEventListener('keydown', (e) => {
 btnSend.addEventListener('click', () => {
   unlockMobileAudio();
   handleSendMessage();
-});
-
-// PWA Service Worker & Mobile Install Prompt
-let deferredInstallPrompt = null;
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('SW registration note:', err);
-    });
-  });
-}
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  if (btnInstallApp) btnInstallApp.classList.remove('hidden');
-});
-
-if (btnInstallApp) {
-  btnInstallApp.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    logTelemetry(`App install prompt: ${outcome}`);
-    deferredInstallPrompt = null;
-    btnInstallApp.classList.add('hidden');
-  });
-}
-
-window.addEventListener('appinstalled', () => {
-  if (btnInstallApp) btnInstallApp.classList.add('hidden');
-  logTelemetry('S.A.R.A. installed as standalone app!');
 });
 
 // Boot S.A.R.A.

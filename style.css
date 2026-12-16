@@ -80,24 +80,6 @@ body {
 }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
 .dot.online { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
-.dot.pending { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); animation: pulse 1.5s infinite; }
-.dot.error { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
-
-.hidden { display: none !important; }
-
-.install-app-btn {
-  background: rgba(0, 240, 255, 0.14);
-  border: 1px solid var(--accent-cyan);
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 5px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 700;
-  transition: all 0.2s;
-}
-.install-app-btn:hover { background: rgba(0, 240, 255, 0.28); }
 
 .settings-gear-btn {
   background: rgba(255, 170, 0, 0.15);
@@ -586,26 +568,14 @@ input[type="range"]::-webkit-slider-thumb {
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .modal-header h3 { font-family: var(--font-sci); font-size: 0.95rem; color: var(--accent-amber); }
 .close-x { background: none; border: none; font-size: 1.5rem; color: var(--text-dim); cursor: pointer; }
-.modal-desc { font-size: 0.72rem; color: var(--text-dim); margin-bottom: 12px; }
-.modal-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: rgba(0, 240, 255, 0.05);
-  border: 1px solid rgba(0, 240, 255, 0.18);
-  border-radius: 6px;
-  padding: 10px 12px;
-  margin-bottom: 16px;
-  font-size: 0.68rem;
-  color: var(--accent-cyan);
-}
+.modal-desc { font-size: 0.72rem; color: var(--text-dim); margin-bottom: 20px; }
 .input-field { margin-bottom: 16px; }
 .input-field label { display: block; font-size: 0.68rem; margin-bottom: 6px; color: var(--accent-cyan); }
 .input-field input {
   width: 100%; background: #07090e; border: 1px solid var(--border-color);
   color: #fff; padding: 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.75rem;
 }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
 
 /* CREATOR FOOTER BAR */
 .creator-footer {
